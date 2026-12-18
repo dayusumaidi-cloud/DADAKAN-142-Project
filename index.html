@@ -22,98 +22,105 @@
 -->
 <!-- ATURAN FIREBASE: tempel di Realtime Database > Rules > Publish
 {
- "rules": {
-  ".read": false,
-  ".write": false,
-  "users": {
-   ".read": "auth != null",
-   "$u": {
-    ".write": "auth != null && ($u == auth.token.email.replace('@dadakan.app','') || auth.token.email === 'dd142_owner@dadakan.app' || ((auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin') && $u != 'dd142_owner'))",
-    "title": {
-     ".validate": "(auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin') || !newData.val().matches(/(owner|0wner|admin|staff|moderator)/i)"
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": "auth != null",
+      "$u": {
+        ".write": "auth != null && ($u == auth.token.email.replace('@dadakan.app','') || auth.token.email === 'dd142_owner@dadakan.app' || ((auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin') && $u != 'dd142_owner'))",
+        "title": {
+          ".validate": "(auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin') || !newData.val().matches(/(owner|0wner|admin|staff|moderator)/i)"
+        }
+      }
+    },
+    "roles": {
+      ".read": "auth != null",
+      "$u": {
+        ".write": "auth != null && auth.token.email === 'dd142_owner@dadakan.app'",
+        ".validate": "newData.val() === 'admin'"
+      }
+    },
+    "names": {
+      ".read": "auth != null",
+      "$n": {
+        ".write": "auth != null && ((!data.exists() && newData.val() == auth.token.email.replace('@dadakan.app','')) || data.val() == auth.token.email.replace('@dadakan.app','') || auth.token.email === 'dd142_owner@dadakan.app')"
+      }
+    },
+    "global": {
+      ".read": "auth != null",
+      "$i": {
+        ".write": "auth != null && ((auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin') || (!root.child('mod/ban').child(auth.token.email.replace('@dadakan.app','')).exists() && newData.child('u').val() == auth.token.email.replace('@dadakan.app','') && (!data.exists() || data.child('u').val() == auth.token.email.replace('@dadakan.app',''))))",
+        ".validate": "newData.hasChildren(['u','t']) && newData.child('t').isString() && newData.child('t').val().length <= 4000"
+      }
+    },
+    "dm": {
+      "$p": {
+        ".read": "auth != null && ($p.beginsWith(auth.token.email.replace('@dadakan.app','') + '~') || $p.endsWith('~' + auth.token.email.replace('@dadakan.app','')))",
+        ".write": "auth != null && ($p.beginsWith(auth.token.email.replace('@dadakan.app','') + '~') || $p.endsWith('~' + auth.token.email.replace('@dadakan.app','')))",
+        "$i": {
+          ".validate": "newData.hasChildren(['u','t']) && newData.child('t').isString() && newData.child('t').val().length <= 4000 && newData.child('u').val() == auth.token.email.replace('@dadakan.app','')"
+        }
+      }
+    },
+    "inbox": {
+      "$o": {
+        ".read": "auth != null && $o == auth.token.email.replace('@dadakan.app','')",
+        "$f": {
+          ".write": "auth != null && ($o == auth.token.email.replace('@dadakan.app','') || $f == auth.token.email.replace('@dadakan.app',''))"
+        }
+      }
+    },
+    "mod": {
+      ".read": "auth != null",
+      "ban": {
+        "$u": {
+          ".write": "auth != null && $u != 'dd142_owner' && (auth.token.email === 'dd142_owner@dadakan.app' || ((auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin') && !root.child('roles').child($u).exists() && $u != 'dd142_admin'))"
+        }
+      },
+      "del": {
+        ".write": "auth != null && (auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin')"
+      },
+      "ann": {
+        ".write": "auth != null && (auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin')"
+      }
+    },
+    "ping": {
+      "$u": {
+        ".read": "auth != null && $u == auth.token.email.replace('@dadakan.app','')",
+        ".write": "auth != null && $u == auth.token.email.replace('@dadakan.app','')"
+      }
+    },
+    "pres": {
+      ".read": "auth != null",
+      "$u": {
+        ".write": "auth != null && $u == auth.token.email.replace('@dadakan.app','')"
+      }
+    },
+    "relay": {
+      ".read": "auth != null",
+      "$i": {
+        ".write": "auth != null && !data.exists() && newData.child('by').val() == auth.token.email.replace('@dadakan.app','')",
+        ".validate": "newData.hasChildren(['by','j']) && newData.child('j').val().length <= 4000000"
+      }
+    },
+    "box": {
+      "$u": {
+        ".read": "auth != null && $u == auth.token.email.replace('@dadakan.app','')",
+        "$i": {
+          ".write": "auth != null && !data.exists() && newData.child('by').val() == auth.token.email.replace('@dadakan.app','')",
+          ".validate": "newData.hasChildren(['by','j']) && newData.child('j').val().length <= 4000000"
+        }
+      }
+    },
+    "contacts": {
+      "$u": {
+        ".read": "auth != null && $u == auth.token.email.replace('@dadakan.app','')",
+        ".write": "auth != null && $u == auth.token.email.replace('@dadakan.app','')",
+        ".validate": "newData.hasChildren(['f','p','ts']) && newData.child('f').isString() && newData.child('p').isString() && newData.child('ts').isNumber() && newData.child('f').val().length <= 20000 && newData.child('p').val().length <= 60000"
+      }
     }
-   }
-  },
-  "roles": {
-   ".read": "auth != null",
-   "$u": {
-    ".write": "auth != null && auth.token.email === 'dd142_owner@dadakan.app'",
-    ".validate": "newData.val() === 'admin'"
-   }
-  },
-  "names": {
-   ".read": "auth != null",
-   "$n": {
-    ".write": "auth != null && ((!data.exists() && newData.val() == auth.token.email.replace('@dadakan.app','')) || data.val() == auth.token.email.replace('@dadakan.app','') || auth.token.email === 'dd142_owner@dadakan.app')"
-   }
-  },
-  "global": {
-   ".read": "auth != null",
-   "$i": {
-    ".write": "auth != null && ((auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin') || (!root.child('mod/ban').child(auth.token.email.replace('@dadakan.app','')).exists() && newData.child('u').val() == auth.token.email.replace('@dadakan.app','') && (!data.exists() || data.child('u').val() == auth.token.email.replace('@dadakan.app',''))))",
-    ".validate": "newData.hasChildren(['u','t']) && newData.child('t').isString() && newData.child('t').val().length <= 4000"
-   }
-  },
-  "dm": {
-   "$p": {
-    ".read": "auth != null && ($p.beginsWith(auth.token.email.replace('@dadakan.app','') + '~') || $p.endsWith('~' + auth.token.email.replace('@dadakan.app','')))",
-    ".write": "auth != null && ($p.beginsWith(auth.token.email.replace('@dadakan.app','') + '~') || $p.endsWith('~' + auth.token.email.replace('@dadakan.app','')))",
-    "$i": {
-     ".validate": "newData.hasChildren(['u','t']) && newData.child('t').isString() && newData.child('t').val().length <= 4000 && newData.child('u').val() == auth.token.email.replace('@dadakan.app','')"
-    }
-   }
-  },
-  "inbox": {
-   "$o": {
-    ".read": "auth != null && $o == auth.token.email.replace('@dadakan.app','')",
-    "$f": {
-     ".write": "auth != null && ($o == auth.token.email.replace('@dadakan.app','') || $f == auth.token.email.replace('@dadakan.app',''))"
-    }
-   }
-  },
-  "mod": {
-   ".read": "auth != null",
-   "ban": {
-    "$u": {
-     ".write": "auth != null && $u != 'dd142_owner' && (auth.token.email === 'dd142_owner@dadakan.app' || ((auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin') && !root.child('roles').child($u).exists() && $u != 'dd142_admin'))"
-    }
-   },
-   "del": {
-    ".write": "auth != null && (auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin')"
-   },
-   "ann": {
-    ".write": "auth != null && (auth.token.email === 'dd142_owner@dadakan.app' || auth.token.email === 'dd142_admin@dadakan.app' || root.child('roles').child(auth.token.email.replace('@dadakan.app','')).val() === 'admin')"
-   }
-  },
-  "ping": {
-   "$u": {
-    ".read": "auth != null && $u == auth.token.email.replace('@dadakan.app','')",
-    ".write": "auth != null && $u == auth.token.email.replace('@dadakan.app','')"
-   }
-  },
-  "pres": {
-   ".read": "auth != null",
-   "$u": {
-    ".write": "auth != null && $u == auth.token.email.replace('@dadakan.app','')"
-   }
-  },
-  "relay": {
-   ".read": "auth != null",
-   "$i": {
-    ".write": "auth != null && !data.exists() && newData.child('by').val() == auth.token.email.replace('@dadakan.app','')",
-    ".validate": "newData.hasChildren(['by','j']) && newData.child('j').val().length <= 4000000"
-   }
-  },
-  "box": {
-   "$u": {
-    ".read": "auth != null && $u == auth.token.email.replace('@dadakan.app','')",
-    "$i": {
-     ".write": "auth != null && !data.exists() && newData.child('by').val() == auth.token.email.replace('@dadakan.app','')",
-     ".validate": "newData.hasChildren(['by','j']) && newData.child('j').val().length <= 4000000"
-    }
-   }
   }
- }
 }
 -->
 <html lang="id"><head><meta charset="utf-8"><script>
@@ -1969,7 +1976,7 @@ body:before,body:after,#wpl{transform:translateZ(0)}
 *{-webkit-tap-highlight-color:transparent}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ac) 35%,transparent);border-radius:9px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body><div id="app"></div><div id="toast"></div>
+</style><style>.lgw::after{content:"build v24-fix";display:block;text-align:center;font-size:10px;opacity:.45;margin-top:10px}</style></head><body><div id="app"></div><div id="toast"></div>
 <script>
 var _a, _b;
 const PFP = [
@@ -2592,11 +2599,12 @@ async function login() {
         DK = {}; try { localStorage.removeItem("d_rt"); } catch (z) {}
         const hc = (String((x && x.message) || "").match(/HTTP (\d+)/) || [])[1];
         if (x && x.taken) return (e.textContent = "Nama tampilan sudah dipakai orang lain, pilih nama lain");
+        const dg = hc ? "" : await dkDiag();
         return (e.textContent =
-          hc == "401" || hc == "403" ? "Ditolak server (HTTP " + hc + "): Rules Firebase belum dipublish / belum cocok. Klik 'Salin Rules Firebase' di bawah, tempel di Firebase > Realtime Database > Rules, lalu Publish."
+          hc == "401" || hc == "403" ? "Ditolak Firebase (" + (CL.lastErr || "HTTP " + hc) + "): Rules Realtime Database belum dipublish / belum cocok. Salin Rules terbaru, tempel di Firebase > Realtime Database > Rules, lalu Publish."
           : hc == "404" ? "Alamat database salah / belum dibuat (HTTP 404)"
-          : hc ? "Server error (HTTP " + hc + "), coba lagi sebentar"
-          : "Server tidak bisa dicek (koneksi gagal / timeout), coba lagi");
+          : hc ? "Server error (" + (CL.lastErr || "HTTP " + hc) + "), coba lagi sebentar"
+          : "Tidak bisa terhubung ke database (" + (CL.lastErr || "gagal") + "). " + (dg || "Cek internet, matikan VPN/DNS pemblokir, lalu coba lagi."));
       }
     }
     us[u] = Object.assign(DEF(($("#ln").value.trim() || u).slice(0, 24)), { pw: h, v5: 1, v6: 1, v7: 1 });
@@ -5614,7 +5622,12 @@ async function dkApi(op, body) {
 async function dkTok() {
   if (!DK.r) return "";
   if (!DK.t || Date.now() > DK.x) {
-    const j = await (await fetch("https://securetoken.googleapis.com/v1/token?key=" + FKEY, { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: DK.r }) })).json();
+    let j = {};
+    try {
+      const c0 = new AbortController(), t0 = setTimeout(() => c0.abort(), 10e3);
+      try { j = await (await fetch("https://securetoken.googleapis.com/v1/token?key=" + FKEY, { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: DK.r }), signal: c0.signal })).json(); }
+      finally { clearTimeout(t0); }
+    } catch (e) { return DK.t || ""; }
     if (!j.id_token) return "";
     DK.t = j.id_token; DK.r = j.refresh_token; DK.x = Date.now() + 3e6; dkSave();
   }
@@ -5630,6 +5643,18 @@ function dkErr(e, u, reg, h) {
   if (/INVALID|NOT_FOUND/.test(m)) return st && !ok ? "Password staff salah" : "Username atau password salah";
   if (!navigator.onLine || /Failed to fetch|NetworkError|Load failed|abort/i.test(m)) return "Tidak bisa terhubung ke server. Cek internet lalu coba lagi.";
   return "Server menolak: " + m.slice(0, 60);
+}
+async function dkDiag() {
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8e3);
+    let r;
+    try { r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + FKEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "diag_probe@dadakan.app", password: "diagprobe1", returnSecureToken: true }), signal: c.signal }); }
+    finally { clearTimeout(t); }
+    const j = await r.json().catch(() => ({})), m = (j.error && j.error.message) || "";
+    if (/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(m)) return "Login Email/Password belum diaktifkan di Firebase > Authentication > Sign-in method.";
+    if (/API_KEY|referer|PERMISSION_DENIED/i.test(m)) return "API key Firebase dibatasi. Di Google Cloud > Credentials, tambahkan dayusumaidi-cloud.github.io/* ke HTTP referrer.";
+    return "";
+  } catch (e) { return "Google Auth tidak terjangkau dari jaringan ini (VPN/DNS/ISP memblokir?)."; }
 }
 async function dkAuth(u, p, reg, h, local) {
   if (p.length < 6) return "Password minimal 6 karakter";
@@ -5672,27 +5697,41 @@ let cBusy = 0,
   cWarn = 0,
   cpT = null;
 async function cf(m, p, b, q) {
-  const c = new AbortController(),
-    t = setTimeout(() => c.abort(), 9e3);
-  try {
-    if (FKEY) {
-      const tk = await dkTok();
-      if (tk) q = (q ? q + "&" : "") + "auth=" + tk;
-      if (m == "PUT" && p.endsWith("/ph")) b = "x";
-      else if (b && b.ph) b = { ...b, ph: "x" };
+  let again = 0;
+  for (;;) {
+    const c = new AbortController(),
+      t = setTimeout(() => c.abort(), 15e3);
+    try {
+      let qq = q, bb = b;
+      if (FKEY) {
+        const tk = await dkTok();
+        if (tk) qq = (qq ? qq + "&" : "") + "auth=" + tk;
+        if (m == "PUT" && p.endsWith("/ph")) bb = "x";
+        else if (bb && bb.ph) bb = { ...bb, ph: "x" };
+      }
+      const r = await fetch(CL.url + "/" + p + ".json" + (qq ? "?" + qq : ""), {
+        method: m,
+        body: bb == null ? void 0 : JSON.stringify(bb),
+        signal: c.signal,
+      });
+      if (!r.ok) {
+        if (r.status === 401 && FKEY && DK.r && !again) { again = 1; DK.t = ""; continue; }
+        let d = "";
+        try { d = String((await r.json()).error || "").slice(0, 60); } catch (z) {}
+        CL.lastErr = "HTTP " + r.status + (d ? " (" + d + ")" : "");
+        throw new Error("HTTP " + r.status + (d ? " " + d : ""));
+      }
+      const j = await r.json();
+      CL.lastErr = "";
+      if (FKEY && p == "users/" + DK.u + "/ph" && j == "x") return DK.h;
+      if (FKEY && p == "users/" + DK.u && j && j.ph == "x") j.ph = DK.h;
+      return j;
+    } catch (e) {
+      if (!/^HTTP/.test(String((e && e.message) || ""))) CL.lastErr = e && e.name == "AbortError" ? "timeout" : String((e && e.message) || "jaringan gagal").slice(0, 60);
+      throw e;
+    } finally {
+      clearTimeout(t);
     }
-    const r = await fetch(CL.url + "/" + p + ".json" + (q ? "?" + q : ""), {
-      method: m,
-      body: b == null ? void 0 : JSON.stringify(b),
-      signal: c.signal,
-    });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const j = await r.json();
-    if (FKEY && p == "users/" + DK.u + "/ph" && j == "x") return DK.h;
-    if (FKEY && p == "users/" + DK.u && j && j.ph == "x") j.ph = DK.h;
-    return j;
-  } finally {
-    clearTimeout(t);
   }
 }
 const csave = () => {
@@ -5831,6 +5870,11 @@ async function cretry() {
             await cf("PUT", "inbox/" + me + "/" + o, x.ts);
           }
         } catch (e) {
+          if (!cretry.w) {
+            cretry.w = 1;
+            setTimeout(() => (cretry.w = 0), 6e4);
+            try { toast(/HTTP 40[13]/.test(String((e && e.message) || "")) ? "Pesan ditahan: Firebase menolak (" + (CL.lastErr || "Permission denied") + "). Publish Rules terbaru di Realtime Database." : "Pesan ditahan, server tidak terjangkau (" + (CL.lastErr || "jaringan") + "). Akan dicoba lagi otomatis."); } catch (z) {}
+          }
           continue;
         }
         const mm = M(),
