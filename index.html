@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
- DADAKAN 142 Project - peta blok script (v6: +Obsidian UI, +AI retry/timeout, +recovery)
+ DADAKAN 142 Project - peta blok script (v6: +Obsidian UI, +AI retry/timeout, +recovery, +v16 ping server diagnostik)
  Blok sengaja DIPISAH agar error satu modul tidak mematikan modul lain.
  #00     5 KB  === HARDENING: storage, SHA-256, polyfills ===
  #01   648 KB  @__PURE__
@@ -14229,9 +14229,9 @@ window.addEventListener("error",h);window.addEventListener("unhandledrejection",
     chip.style.display = me ? "block" : "none";
     var warn = netOn && cl() && CL.up === false;
     chip.className = !netOn ? "off" : warn ? "warn" : "on";
-    chip.textContent = !netOn ? "\u{1F534} Offline \u00B7 pesan terkirim saat online" : warn ? "\u{1F7E0} Server chat tidak terjangkau \u00B7 pesan dikirim otomatis nanti" : "\u{1F7E2} Online";
+    chip.textContent = !netOn ? "\u{1F534} Offline \u00B7 pesan terkirim saat online" : warn ? "\u{1F7E0} Server chat tidak terjangkau" + (CL.why ? " (" + CL.why + ")" : "") + " \u00B7 pesan dikirim otomatis nanti" : "\u{1F7E2} Online";
     var ls = document.getElementById("lgs");
-    if (ls) ls.textContent = !netOn ? "\u{1F534} Offline \u00B7 login butuh internet" : CL.up === false ? "\u{1F7E0} Server tidak terjangkau, coba lagi sebentar" : CL.up ? "\u{1F7E2} Server terhubung" : "Mengecek server\u2026";
+    if (ls) ls.textContent = !netOn ? "\u{1F534} Offline \u00B7 login butuh internet" : CL.up === false ? "\u{1F7E0} Server tidak terjangkau" + (CL.why ? " \u00B7 " + CL.why : "") + ", mencoba lagi\u2026" : CL.up ? "\u{1F7E2} Server terhubung" : "Mengecek server\u2026";
     clearTimeout(chipT);
     if (netOn && !warn) chipT = setTimeout(function () { if (chip && netOn) chip.className = "on mini"; }, 3000);
   }
@@ -14251,13 +14251,31 @@ window.addEventListener("error",h);window.addEventListener("unhandledrejection",
     CL.up = v;
     if (was === v) return;
     drawChip(); upd();
-    if (v === false) { clearTimeout(pbT); pbT = setTimeout(probe, 4000); }
+    if (v === false) { clearTimeout(pbT); pbT = setTimeout(probe, 3000); }
     else if (was === false) { toast("\u{1F7E2} Server chat terhubung kembali"); try { cretry(); csync(); } catch (e) {} }
   }
   async function pingSrv() {
-    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 6000);
-    try { var r = await fetch(CL.url + "/.json?shallow=true&t=" + Date.now(), { cache: "no-store", signal: c.signal }); return r.status < 500 && r.status != 404; }
-    catch (e) { return false; } finally { clearTimeout(t); }
+    /* v16: cek server lebih tahan banting + tahu alasan gagalnya (CL.why) */
+    var u = CL.url + "/.json?shallow=true&t=" + Date.now(), n, why = "";
+    var go = async function (opt) {
+      var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 10000);
+      try { opt.signal = c.signal; opt.cache = "no-store"; return await fetch(u, opt); }
+      finally { clearTimeout(t); }
+    };
+    for (n = 0; n < 2; n++) {
+      try {
+        var r = await go({});
+        if (r.status === 404) { CL.why = "alamat database salah / belum dibuat (404)"; return false; }
+        if (r.status >= 500 || r.status === 423) { CL.why = "database bermasalah (" + r.status + ")"; return false; }
+        CL.why = ""; return true;
+      } catch (e) {
+        try { await go({ mode: "no-cors" }); CL.why = ""; return true; } catch (e2) {}
+        why = navigator.onLine ? "koneksi ke Firebase gagal (diblokir/lambat)" : "offline";
+      }
+      await new Promise(function (ok) { setTimeout(ok, 900); });
+    }
+    CL.why = why;
+    return false;
   }
   async function pingNet() {
     var urls = ["https://www.gstatic.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace"], i;
