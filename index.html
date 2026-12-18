@@ -1976,7 +1976,7 @@ body:before,body:after,#wpl{transform:translateZ(0)}
 *{-webkit-tap-highlight-color:transparent}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ac) 35%,transparent);border-radius:9px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style><style>.lgw::after{content:"build v24-fix";display:block;text-align:center;font-size:10px;opacity:.45;margin-top:10px}</style></head><body><div id="app"></div><div id="toast"></div>
+</style><style>.lgw::after{content:"build v25";display:block;text-align:center;font-size:10px;opacity:.45;margin-top:10px}</style></head><body><div id="app"></div><div id="toast"></div>
 <script>
 var _a, _b;
 const PFP = [
@@ -2175,6 +2175,18 @@ const BTNS = [
     stripe: "Garis miring",
     cut: "Potong",
   };
+const BNI = /^c:data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/,
+  BNV = /^v:data:video\/(webm|mp4)(;[\w=.-]+)?;base64,[A-Za-z0-9+\/=]+$/;
+function bannCss(u) {
+  const b = String((u && u.banner) || "");
+  if (BNI.test(b)) return "url(" + b.slice(2) + ") center/cover";
+  if (BNV.test(b)) {
+    const k = "k" + b.length + b.slice(-10).replace(/\W/g, "");
+    (window.BV = window.BV || {})[k] = b.slice(2);
+    return "linear-gradient(135deg,#0a0f1a,#1f2937) /*bv:" + k + "*/";
+  }
+  return (BANN[b] || BANN.dadakan)[1];
+}
 const BANN = {
   dadakan: ["DADAKAN", "linear-gradient(135deg,#0a0f1a,#1f5f7a 55%,#f4c430)"],
   galaxy: ["Galaxy", "linear-gradient(135deg,#12002b,#6d28d9 55%,#c026d3)"],
@@ -2300,7 +2312,7 @@ function heal() {
       x.wall = "";
       n++;
     }
-    if (!BANN[x.banner]) {
+    if (!BANN[x.banner] && !BNI.test(String(x.banner)) && !BNV.test(String(x.banner))) {
       x.banner = "dadakan";
       n++;
     }
@@ -2500,7 +2512,7 @@ function av(n, z = 44) {
   return `<img class=av alt="" style="width:${z}px;height:${z}px" src="${esc(pic(u && u.ava))}">`;
 }
 const nm = (n) => (U()[n] || {}).name || n,
-  bann = (u) => (BANN[u.banner] || BANN.dadakan)[1];
+  bann = (u) => bannCss(u);
 function authV() {
   try {
     drawerSync();
@@ -3428,15 +3440,13 @@ const V = {
       ) +
       sec(
         "Banner profil",
-        "Geser ke samping \xB7 gambar & gradien",
-        car(
-          Object.entries(BANN)
+        "Pilih bawaan, atau upload gambar / video sendiri",
+        `<div class=bgrid>${/^(c|v):/.test(String(u.banner)) ? `<div class="ci on" onclick="setU('banner','${u.banner.length < 200 ? u.banner : ""}')"><span class=bn style="background:${bann(u)}"></span>Banner kamu</div>` : ""}${Object.entries(BANN)
             .map(
               ([k, v]) =>
                 `<div class="ci ${u.banner == k ? "on" : ""}" onclick="setU('banner','${k}')"><span class=bn style="background:${v[1]}"></span>${v[0]}</div>`,
             )
-            .join(""),
-        ),
+            .join("")}<label class="ci bup"><input type=file accept="image/*,video/*" onchange="bnUp(this)"><b>＋</b>Upload gambar / video</label></div><p class=mu style="margin:8px 0 0">Gambar dipotong otomatis. Video diambil 6 detik pertama, tanpa suara.</p>`,
       ) +
       sec(
         "Title",
@@ -13897,7 +13907,7 @@ window.addEventListener("error",h);window.addEventListener("unhandledrejection",
     return o;
   };
   window.cbody = async function (x) {
-    var b = { id: x.id, u: x.u, t: x.t, ts: x.ts };
+    var b = { id: x.id, u: x.u, t: x.t == null ? "" : String(x.t).slice(0, 4000), ts: x.ts };
     if (x.r) b.r = x.r;
     if (x.k == "st") { b.k = "st"; b.s = x.s; }
     else if (x.k == "vn" || x.k == "vd" || x.k == "im" || x.k == "cs") {
@@ -17464,7 +17474,7 @@ body{background:radial-gradient(color-mix(in srgb,var(--ik) 9%,transparent) 1.2p
 window.donasi=function(){if(document.getElementById("dnv"))return;var d=document.createElement("div");d.id="dnv";
 d.innerHTML='<button>Tutup</button><p>Scan QRIS ini pakai e-wallet atau m-banking. Kalau buka di HP yang sama, screenshot dulu lalu pilih dari galeri di aplikasi pembayaran.</p><img alt="QRIS donasi" src="'+QR+'">';
 d.querySelector("button").onclick=function(){d.remove()};document.body.appendChild(d)};
-var h=V.home;V.home=function(){return h.apply(this,arguments)+'<button class="dns" onclick="donasi()">💛 Donasi via QRIS</button><a class="wac" href="https://whatsapp.com/channel/0029VbDj64t4inozAHzy2w45" target="_blank" rel="noopener noreferrer">📢 Gabung Saluran Dadakan</a>'};
+var h=V.home;V.home=function(){return h.apply(this,arguments)+'<button class="dns" onclick="donasi()">💛 Donasi via QRIS</button><a class="wac" href="https://chat.whatsapp.com/JNW3V2CcQLCIC6VieWdR51" target="_blank" rel="noopener noreferrer">👥 Gabung Grup Dadakan</a>'};
 if(typeof me!="undefined"&&me)R()})();
 </script>
 <style id="rapi">
@@ -20771,4 +20781,70 @@ html body #app .lg .fd.pw input{padding-right:54px!important}
 })();
 </script>
 
+<style id="v25-css">
+html body[data-mode]:not(#k19) #app .bgrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;overflow:visible!important;margin:0!important;padding:4px 2px}
+html body[data-mode]:not(#k19) #app .bgrid>.ci{display:flex!important;flex-direction:column;gap:6px;width:auto!important;margin:0!important;padding:6px!important;transform:none!important;box-shadow:none!important;position:relative;border:2px solid var(--l2)!important;border-radius:14px;background:transparent!important;color:inherit!important;font-size:12px;text-align:center}
+html body[data-mode]:not(#k19) #app .bgrid>.ci .bn{width:100%!important;height:auto!important;aspect-ratio:3/1;margin:0!important;border-radius:9px;background-size:cover!important;background-position:center!important;transform:none!important}
+html body[data-mode]:not(#k19) #app .bgrid>.ci.on{border-color:var(--ac,#f4c430)!important;box-shadow:0 0 0 2px var(--ac,#f4c430)!important}
+html body[data-mode]:not(#k19) #app .bgrid>.ci.on::after{top:-9px;right:-7px}
+html body[data-mode]:not(#k19) #app .bgrid>.bup{border-style:dashed!important;justify-content:center;align-items:center;min-height:84px;cursor:pointer}
+.bgrid .bup input{display:none}.bgrid .bup b{font-size:22px;line-height:1}
+.bnh{position:relative;overflow:hidden}
+.bnv{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.lgw::after{content:"build v25"}
+</style>
+<script id="v25-banner">
+(function(){
+  var W=960,H=320;
+  function cover(c,src,sw,sh,w,h){var x=c.getContext("2d"),k=Math.max(w/sw,h/sh),dw=sw*k,dh=sh*k;x.drawImage(src,(w-dw)/2,(h-dh)/2,dw,dh)}
+  function rd(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(new Error("File tidak bisa dibaca"))};r.readAsDataURL(f)})}
+  function bnImg(f){return new Promise(function(ok,no){
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var c=document.createElement("canvas");c.width=W;c.height=H;cover(c,im,im.naturalWidth,im.naturalHeight,W,H);URL.revokeObjectURL(u);
+      var q=[.86,.76,.66,.56,.46],d="",i;for(i=0;i<q.length;i++){d=c.toDataURL("image/jpeg",q[i]);if(d.length<190000)break}
+      d.length<400000?ok(d):no(new Error("Gambar terlalu besar"))};
+    im.onerror=function(){URL.revokeObjectURL(u);no(new Error("Gambar tidak bisa dibaca"))};im.src=u})}
+  function bnVid(f){return new Promise(async function(ok,no){
+    try{
+      var cv=document.createElement("canvas");
+      if(!window.MediaRecorder||!cv.captureStream){
+        if(f.size>600*1024)return no(new Error("Browser ini belum bisa memproses video. Pakai gambar, atau video di bawah 600 KB"));
+        return ok(await rd(f))}
+      var u=URL.createObjectURL(f),v=document.createElement("video");v.muted=true;v.playsInline=true;v.src=u;
+      await new Promise(function(a,b){v.onloadedmetadata=a;v.onerror=function(){b(new Error("Video tidak bisa dibaca"))}});
+      var w=480,h=160;cv.width=w;cv.height=h;var cx=cv.getContext("2d");
+      var mt=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].filter(function(t){return MediaRecorder.isTypeSupported(t)})[0];
+      if(!mt)throw new Error("Browser ini belum bisa merekam video banner");
+      var rc=new MediaRecorder(cv.captureStream(24),{mimeType:mt,videoBitsPerSecond:230000}),ch=[];
+      rc.ondataavailable=function(e){e.data&&e.data.size&&ch.push(e.data)};
+      var end=Math.min(6,(v.duration||6)),done=new Promise(function(a){rc.onstop=a});
+      rc.start(250);await v.play();
+      (function loop(){
+        if(v.currentTime>=end-.05||v.ended){v.pause();rc.stop();return}
+        cover(cv,v,v.videoWidth||w,v.videoHeight||h,w,h);requestAnimationFrame(loop)})();
+      await done;URL.revokeObjectURL(u);
+      var d=await rd(new Blob(ch,{type:mt}));
+      d.length<900000?ok(d):no(new Error("Video terlalu besar, coba yang lebih pendek"))
+    }catch(e){no(e)}})}
+  window.bnUp=async function(inp){
+    var f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+    try{
+      if(/^image\//.test(f.type)){toast("Memproses gambar…");setU("banner","c:"+await bnImg(f));toast("Banner diganti")}
+      else if(/^video\//.test(f.type)){toast("Memproses video, tunggu ±8 detik…");setU("banner","v:"+await bnVid(f));toast("Banner video dipasang")}
+      else toast("Pilih file gambar atau video")
+    }catch(e){toast(String((e&&e.message)||"Gagal memproses banner").slice(0,90))}};
+  function fx(n){
+    if(!n||n.nodeType!==1)return;
+    var l=[];if(n.matches&&n.matches('[style*="bv:"]'))l.push(n);
+    if(n.querySelectorAll)l=l.concat([].slice.call(n.querySelectorAll('[style*="bv:"]')));
+    l.forEach(function(el){
+      if(el.dataset.bvd)return;var m=/bv:(\w+)/.exec(el.getAttribute("style")||""),src=m&&window.BV&&window.BV[m[1]];if(!src)return;
+      el.dataset.bvd=1;el.classList.add("bnh");
+      var v=document.createElement("video");v.className="bnv";v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.src=src;el.appendChild(v);
+      var p=v.play();p&&p.catch&&p.catch(function(){})})}
+  new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,fx)})}).observe(document.documentElement,{childList:true,subtree:true});
+  fx(document.body||document.documentElement)
+})();
+</script>
 </body></html>
